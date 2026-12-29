@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>News & Journal | Studio4Core - Architecture Updates</title>
+<meta name="description" content="Stay updated with the latest news, journal entries, and updates from Studio4Core. Read about our architecture projects, design insights, and industry news.">
+<meta name="keywords" content="Studio4Core news, architecture news India, design journal, Studio4Core updates, architecture blog">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://www.studio4core.com/News/">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="News & Journal | Studio4Core">
+<meta property="og:description" content="Latest news and updates from Studio4Core architecture and design studio.">
+<meta property="og:url" content="https://www.studio4core.com/News/">
+<meta property="og:site_name" content="Studio4Core">
+<meta property="og:image" content="https://www.studio4core.com/assets/images/logo.jpg">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="icon" type="image/png" href="../assets/images/logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="../assets/css/style.css">
+<link rel="stylesheet" href="../assets/css/projects.css">
+
+<style>
+  #loading { text-align: center; padding: 100px; color: #888; grid-column: 1/-1; }
+  .error-msg { color: red; text-align: center; padding: 20px; grid-column: 1/-1; }
+.main{
+  margin-top: 75px;
+}
+
+  /* =========================================
+     5-COLUMN GRID LAYOUT
+     ========================================= */
+  
+  /* 1. grid container: 5 columns */
+
+  
+.site-header {
+      background: rgba(250, 249, 247, 0.9) !important; 
+      backdrop-filter: blur(20px) !important;
+      -webkit-backdrop-filter: blur(20px) !important;
+      border-bottom: 1px solid rgba(0,0,0,0.05) !important;
+
+    }
+    .site-header .brand, .site-header .site-nav a { color: #111 !important; }
+    .site-header .menu-toggle span { background: #111 !important; }
+
+  .row {
+    display: grid;
+    /* Forces 5 items per row on large screens */
+    grid-template-columns: repeat(5, 1fr) !important; 
+    gap: 20px;
+    margin: 0 auto;
+    max-width: 100%; /* Use full width */
+  }
+
+  /* 2. Card Container (Vertical) */
+  .content {
+    display: flex;
+    flex-direction: column !important; /* Image Top, Text Bottom */
+    height: 100%;       
+    background: #fff;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    transition: transform 0.3s ease;
+  }
+
+  .content:hover {
+    transform: translateY(-5px);
+  }
+
+  /* 3. Image (Top) */
+  .content img {
+    width: 100% !important;         
+    height: 180px !important; /* shorter height for 5-col grid */       
+    object-fit: cover;
+  }
+
+  /* 4. Text Wrapper */
+  .news-text-wrapper {
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+  }
+
+  /* Typography */
+  .content h4 {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+    margin-top: 0 !important;
+    line-height: 1.4;
+    
+    /* Limit to 2 lines */
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    height: 2.8em; 
+  }
+
+  .content p.desc {
+    font-size: 0.85rem;
+    color: #666;
+    margin-bottom: 12px;
+    line-height: 1.5;
+    
+    /* Limit to 3 lines */
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .content p.date {
+    font-size: 0.75rem;
+    color: #999;
+    margin-top: auto; /* Push to bottom */
+    font-weight: 500;
+  }
+
+  /* =========================================
+     RESPONSIVE BREAKPOINTS
+     ========================================= */
+  
+  /* Laptop (max 1400px): Drop to 4 columns */
+  @media(max-width: 1400px) {
+    .row { grid-template-columns: repeat(4, 1fr) !important; }
+  }
+
+  /* Tablet Landscape (max 1024px): Drop to 3 columns */
+  @media(max-width: 1024px) {
+    .row { grid-template-columns: repeat(3, 1fr) !important; }
+  }
+
+  /* Tablet Portrait (max 768px): Drop to 2 columns */
+  @media(max-width: 768px) {
+    .row { grid-template-columns: repeat(2, 1fr) !important; }
+  }
+
+  /* Mobile (max 480px): Drop to 1 column */
+  @media(max-width: 480px) {
+    .row { grid-template-columns: 1fr !important; }
+  }
+</style>
+<link rel="stylesheet" href="../assets/css/experience.css">
+<script>(function (h) { h.className += ' s4c-js'; try { if (sessionStorage.getItem('s4c-nav')) { h.className += ' s4c-arrive'; sessionStorage.removeItem('s4c-nav'); } } catch (e) {} })(document.documentElement);</script>
+</head>
+
+<body>
+
+<header class="site-header">
+    <div class="header-inner">
+       <a class="brand" href="../" style="display: flex; align-items: center; justify-content: center; gap: 10px;  text-decoration: none; ">
+    <img src="../assets/images/logo.jpg" style="max-width: 30px; max-height: 30px; color: white;" alt="Studio4Core Logo"> 
+    Studio4Core
+    </a>
+
+      <button class="menu-toggle" aria-label="Toggle menu" aria-expanded="false">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav class="site-nav" aria-label="Primary navigation">
+        <ul>
+          <li><a href="../assets/projects/">Services</a></li>
+          <!-- <li><a href="../AboutUs/">About</a></li>
+          <li><a href="../News/">News</a></li> -->
+          <li><a href="../assets/contact/">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+<div class="main">
+  <h2>Latest News</h2>
+  <hr>
+  <div class="row" id="news-container">
+     <div id="loading">Loading news...</div>
+  </div>
+</div>
+
+  <footer id="footer">
+    <div class="footer-top">
+      <div class="footer-grid">
+        <div class="footer-col-main">
+          <h3 class="footer-brand">Studio4Core</h3>
+          <p>Multidisciplinary architecture and design studio crafting timeless spatial narratives.</p>
+          <a href="mailto:connect.studio4core@gmail.com" style="margin-top: 20px;">connect.studio4core@gmail.com</a>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px;">
+            <a href="https://wa.me/918805513821?text=Hi,%20I%20want%20to%20connect.">+91 8805513821</a>
+            <a href="https://wa.me/917709315430?text=Hi,%20I%20want%20to%20connect.">+91 7709315430</a>
+            <a href="https://wa.me/918007605291?text=Hi,%20I%20want%20to%20connect.">+91 8007605291</a>
+            <a href="https://wa.me/919518581033?text=Hi,%20I%20want%20to%20connect.">+91 9518581033</a>
+          </div>
+        </div>
+
+        <div>
+          <h4>Services</h4>
+          <a href="../assets/projects/Architecture/?filter=Architecture">Architecture</a>
+          <a href="../assets/projects/Architecture/?filter=Interior_Design">Interior Design</a>
+          <a href="../assets/projects/Architecture/?filter=Landscape">Landscape</a>
+          <a href="../assets/projects/Architecture/?filter=Urban_Design">Urban Design</a>
+        </div>
+        
+        <div>
+          <h4>Company</h4>
+          <a href="../News/">News</a>
+          <a href="../assets/contact/">Contact us</a>
+        </div>
+
+        <div>
+          <h4>Follow Us</h4>
+          <div class="social">
+            <a href="https://www.instagram.com/studio4core/" target="_blank"><img src="../assets/images/social logo/instagram.png" alt="Instagram"></a>
+            <a href="https://www.linkedin.com/in/studio-4core-6b2b043b5/" target="_blank"><img src="../assets/images/social logo/linkedin.png" alt="LinkedIn"></a>
+            <!-- <a href="https://www.twitter.com" target="_blank"><img src="../assets/images/social logo/twitter.png" alt="Twitter"></a> -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- <div class="location">
+      <span><img src="assets/images/social logo/location.png" alt="Loc" width="18"> Pune</span>
+      <span><img src="assets/images/social logo/location.png" alt="Loc" width="18"> Mumbai</span>
+      <span><img src="assets/images/social logo/location.png" alt="Loc" width="18"> Delhi</span>
+    </div> -->
+
+    <div class="footer-bottom">
+      <p>© 2026 Studio4Core. All rights reserved.</p>
+    </div>
+  </footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js"></script>
+<script src="../assets/js/script.js"></script>
+<script src="../assets/js/experience.js"></script>
+
+<script>
+// ==========================================
+// 1. CONFIGURATION
+// ==========================================
+const SHEET_ID = '1gtu1WSMvPOrPn1qzD2smIdSajVTqeOmH272c9LW6a1c';
+const SHEET_NAME = 'News cards'; 
+const SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(SHEET_NAME)}`;
+
+// ==========================================
+// 2. HELPER: FIX GOOGLE DRIVE IMAGES
+// ==========================================
+function processImg(url) {
+    if(!url) return "https://via.placeholder.com/600x400?text=No+Image"; 
+    url = url.trim();
+
+    // Convert Drive Link to Thumbnail Link (Bypasses permissions/virus warnings)
+    if (url.includes('drive.google.com')) {
+        const idMatch = url.match(/\/d\/([a-zA-Z0-9_-]+)/);
+        if (idMatch && idMatch[1]) {
+            // Requesting width 800px for the card
+            return `https://drive.google.com/thumbnail?id=${idMatch[1]}&sz=w800`;
+        }
+    }
+    return url;
+}
+
+// ==========================================
+// 3. MAIN LOGIC
+// ==========================================
+document.addEventListener("DOMContentLoaded", function() {
+ 
+    fetch(SHEET_URL)
+    .then(r => r.text())
+    .then(csvText => {
+        // Use PapaParse for reliable CSV reading
+        Papa.parse(csvText, {
+            header: false,
+            complete: function(results) {
+                const rows = results.data;
+                // Skip the first 2 header rows as per your previous logic
+                const items = rows.slice(2); 
+                generateHTML(items);
+            }
+        });
+    })
+    .catch(e => {
+        console.error(e);
+        document.getElementById('news-container').innerHTML = "<div class='error-msg'>Error loading data.</div>";
+    });
+});
+
+// ==========================================
+// 4. GENERATE CARDS
+// ==========================================
+function generateHTML(data) {
+    const container = document.getElementById('news-container');
+    container.innerHTML = ""; 
+
+    if(data.length === 0) {
+        container.innerHTML = "<p>No news found.</p>"; 
+        return;
+    }
+
+    data.forEach(row => {
+        // MAPPING: B=1, C=2, D=3, E=4
+        const title       = row[1];
+        const imageURL    = row[2];
+        const description = row[3];
+        const date        = row[4];
+
+        // Only create card if Title exists
+        if(title && title.trim() !== "") {
+            
+            // Fix the Image URL
+            const finalImg = processImg(imageURL);
+
+            const link = `news/?article=${encodeURIComponent(title)}`;
+
+            const card = `
+              <div class="column show" style="width:100%">
+                <a href="${link}" class="project-link">
+                <div class="content">
+                  <img src="${finalImg}" alt="${title}" onerror="this.src='https://via.placeholder.com/600x400?text=Image+Error'">
+                  
+                  <div class="news-text-wrapper">
+                    <h4>${title}</h4>
+                    <p class="desc">${description || ""}</p>
+                    <p class="date">${date || ""}</p>
+                  </div>
+                </div>
+                </a>
+              </div>
+            `;
+            container.innerHTML += card;
+        }
+    });
+}
+</script>
+
+</body>
+</html>
