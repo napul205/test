@@ -1,0 +1,279 @@
+/* =========================================
+   CONTACT.CSS
+   Architectural & Premium Styling
+   ========================================= */
+
+/* Page Layout */
+.main-content {
+  max-width: 1400px;
+  margin: 75px auto 100px;
+  padding: 0 5%;
+  min-height: 60vh;
+}
+
+/* Page Header - Matches global section-heading */
+.page-header {
+  text-align: left;
+  margin-bottom: 80px;
+}
+
+.section-title {
+  font-size: clamp(2.5rem, 5vw, 4rem);
+  font-weight: 400;
+  letter-spacing: -0.04em;
+  color: var(--text-main);
+  margin-bottom: 20px;
+  line-height: 1.1;
+}
+
+.subtitle {
+  font-size: 1.4rem;
+  color: var(--text-muted);
+  max-width: 900px;
+  line-height: 1.6;
+}
+
+/* Grid Wrapper */
+.contact-wrapper {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr; 
+  gap: 60px;
+  align-items: start;
+}
+
+/* ================= LEFT COLUMN: INFO CARD ================= */
+.info-card {
+  background: transparent;
+  padding: 0;
+  /* Removed soft box-shadows and borders to match the clean grid aesthetic */
+}
+
+.info-card h3 {
+  font-size: 1.5rem;
+  margin-bottom: 15px;
+  color: var(--text-main);
+  font-weight: 400;
+}
+
+.info-card .muted {
+  font-size: 1.1rem;
+  color: var(--text-muted);
+  margin-bottom: 40px;
+}
+
+.details-list {
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+  margin: 40px 0;
+}
+
+.detail-item {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  font-size: 1.05rem;
+}
+
+.detail-item .icon {
+  font-size: 1.2rem;
+  opacity: 0.8;
+}
+
+.detail-item a {
+  color: var(--text-main);
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.3s;
+  border-bottom: 1px solid transparent;
+}
+
+.detail-item a:hover {
+  border-bottom: 1px solid var(--accent);
+}
+
+/* --- Social Block --- */
+.social-block {
+  margin-top: 50px;
+  padding-top: 30px;
+  border-top: 1px solid rgba(0,0,0,0.1);
+}
+
+.social-block h4 {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  margin-bottom: 20px;
+  color: var(--text-main);
+}
+
+.socials {
+  display: flex;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.socials a {
+  width: 40px;
+  height: 40px;
+  background: transparent;
+  border: 1px solid rgba(0,0,0,0.1);
+  border-radius: var(--radius); /* Uses your global 2px sharp radius */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s var(--ease-premium);
+}
+
+.socials a:hover {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.socials a img {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  filter: invert(0);
+  transition: filter 0.3s;
+}
+
+/* Invert icon color to white when hovering over the black box */
+.socials a:hover img {
+  filter: invert(1);
+}
+
+/* ================= RIGHT COLUMN: FORM ================= */
+.contact-form-wrapper {
+  background: #fff;
+  padding: 50px;
+  border-radius: var(--radius); /* Sharp 2px corner */
+  border: 1px solid rgba(0,0,0,0.05);
+  box-shadow: 0 10px 40px rgba(0,0,0,0.02);
+}
+
+.form-group {
+  margin-bottom: 30px;
+}
+
+.form-group label {
+  display: block;
+  font-weight: 500;
+  margin-bottom: 10px;
+  color: var(--text-main);
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* Two Column Row */
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+/* Input Fields & Dropdown */
+.form-group input,
+.form-group textarea,
+.form-group select {
+  width: 100%;
+  padding: 16px 20px;
+  border: 1px solid rgba(0,0,0,0.1);
+  border-radius: var(--radius); /* Sharp 2px */
+  font-size: 1rem;
+  font-family: 'Inter', sans-serif;
+  background: var(--bg);
+  color: var(--text-main);
+  transition: all 0.4s var(--ease-premium);
+  appearance: none; 
+}
+
+.form-group textarea {
+  resize: vertical;
+}
+
+/* Custom Dropdown Arrow */
+.form-group select {
+  cursor: pointer;
+  background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='square' stroke-linejoin='miter'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+  background-repeat: no-repeat;
+  background-position: right 20px center;
+  background-size: 16px;
+}
+
+/* Focus States (Removed Gold, using architectural black) */
+.form-group input:focus,
+.form-group textarea:focus,
+.form-group select:focus {
+  outline: none;
+  border-color: var(--accent);
+  background: #fff;
+}
+
+/* Submit Button - Matched exactly to your .trace-btn style */
+.btn-primary {
+  display: inline-block; 
+  width: 100%;
+  padding: 20px 40px;
+  border: 2px solid var(--accent);
+  color: #fff; 
+  font-weight: 600; 
+  text-transform: uppercase;
+  letter-spacing: 1px; 
+  font-size: 0.95rem; 
+  background: var(--accent); 
+  transition: all 0.4s var(--ease-premium);
+  cursor: pointer;
+  border-radius: var(--radius);
+}
+
+.btn-primary:hover {
+  background: transparent;
+  color: var(--text-main);
+}
+
+.btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.form-note {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-top: 20px;
+  text-align: center;
+}
+
+/* ================= RESPONSIVE ================= */
+
+@media (max-width: 900px) {
+  .contact-wrapper {
+    grid-template-columns: 1fr;
+    gap: 60px;
+  }
+  
+  /* THIS SWAPS THE ORDER ON MOBILE */
+  .contact-form-wrapper {
+    order: -1; 
+  }
+  
+  .form-row {
+    grid-template-columns: 1fr; 
+    gap: 0;
+  }
+
+  .main-content {
+    margin-top: 120px;
+  }
+}
+
+@media (max-width: 480px) {
+  .contact-form-wrapper {
+    padding: 30px 20px;
+  }
+  
+  .page-header { margin-bottom: 40px; }
+  .section-title { font-size: 3rem; }
+  .subtitle { font-size: 1.15rem; }
+}
