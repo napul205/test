@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Architecture Projects | Studio4Core</title>
+<meta name="description" content="Browse Studio4Core's architecture, interior design, landscape, and urban design projects. View our portfolio of innovative, sustainable design solutions across India.">
+<meta name="keywords" content="Studio4Core projects, architecture portfolio, interior design projects, landscape projects, urban design portfolio India">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://www.studio4core.com/assets/projects/Architecture/">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="Architecture Projects | Studio4Core">
+<meta property="og:description" content="Browse Studio4Core's portfolio of architecture, interior design, landscape, and urban design projects.">
+<meta property="og:url" content="https://www.studio4core.com/assets/projects/Architecture/">
+<meta property="og:site_name" content="Studio4Core">
+<meta property="og:image" content="https://www.studio4core.com/assets/images/logo.jpg">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="icon" type="image/png" href="../../../assets/images/logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="../../css/style.css">
+
+<link rel="stylesheet" href="../../css/projects.css">
+
+<style>
+/* Loading State (specific to this page) */
+.main h2 {
+  font-size: clamp(2.5rem, 5vw, 4rem);
+  margin-bottom: 20px;
+  font-weight: 400;
+  letter-spacing: -0.04em;
+  color: var(--text-main);
+}
+ .site-header {
+      background: rgba(250, 249, 247, 0.9) !important; 
+      backdrop-filter: blur(20px) !important;
+      -webkit-backdrop-filter: blur(20px) !important;
+      border-bottom: 1px solid rgba(0,0,0,0.05) !important;
+
+    }
+    .site-header .brand, .site-header .site-nav a { color: #111 !important; }
+    .site-header .menu-toggle span { background: #111 !important; }
+#loading {
+text-align: center;
+padding: 100px;
+font-size: 1.2rem;
+color: #888;
+grid-column: 1 / -1;
+}
+.error-msg {
+color: red;
+text-align: center;
+padding: 20px;
+grid-column: 1 / -1;
+}
+</style>
+<style>
+/* Loading Style */
+#loading { text-align: center; padding: 40px; font-size: 1.2rem; color: #666; }
+.error-msg { color: red; text-align: center; padding: 20px; }
+
+/* === CARD LAYOUT FIXES === */
+
+/* 1. Set the card container to a fixed height */
+/* === MODERN HOVER CARD LAYOUT === */
+.content {
+  position: relative;
+  height: 400px; /* Sets the height of the card */
+  /* border-radius: 8px; */
+  overflow: hidden;
+  background-color: #000; /* Black background behind the image */
+  /* box-shadow: 0 4px 10px rgba(0,0,0,0.15); */
+}
+.content img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover; 
+  display: block;
+  /* Add grayscale(100%) here so it starts black and white */
+  filter: grayscale(100%);
+  /* Added 'filter' to the transition so it fades smoothly */
+  transition: transform 0.5s ease, opacity 0.5s ease, filter 0.5s ease;
+}
+
+/* === HOVER EFFECTS === */
+.content:hover img {
+  transform: scale(1.08); 
+  opacity: 1; /* Adjusted slightly so the color pops more */
+  /* Change grayscale to 0% on hover to reveal the color! */
+  filter: grayscale(0%); 
+}
+
+/* The dark gradient box that holds the text */
+.text-overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  padding: 20px;
+  box-sizing: border-box;
+  /* Dark shadow at the bottom so white text is readable over bright images */
+  background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.4) 60%, transparent 100%);
+  transition: background 0.4s ease;
+}
+
+.content h4 {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 500;
+  color: #fff; /* White title */
+  text-shadow: 1px 1px 3px rgba(0,0,0,0.8);
+  display: -webkit-box;
+  -webkit-line-clamp: 2; /* Keeps title to max 2 lines */
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.content p {
+  margin-top: 0;
+  margin-bottom: 0;
+  font-size: 0.9rem;
+  color: #eee;
+  line-height: 1.5;
+  
+  /* Hides the description by default */
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  transition: max-height 0.4s ease, opacity 0.4s ease, margin-top 0.4s ease;
+  
+  display: -webkit-box;
+  -webkit-line-clamp: 4; /* Limits description to 4 lines when shown */
+  -webkit-box-orient: vertical;
+}
+
+/* === HOVER EFFECTS === */
+.content:hover img {
+  transform: scale(1.08); /* Adds a smooth zoom effect to the photo */
+  opacity: 0.6; /* Darkens the photo slightly so the description is easy to read */
+}
+
+.content:hover .text-overlay {
+  background: linear-gradient(to top, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.7) 80%, transparent 100%);
+}
+
+.content:hover p {
+  max-height: 120px; /* Expands to reveal the text */
+  opacity: 1; /* Makes it visible */
+  margin-top: 10px; /* Adds space between title and description */
+}
+
+/* CSS Magic to cut off text with "..." */
+
+</style>
+<link rel="stylesheet" href="../../../assets/css/experience.css">
+<script>(function (h) { h.className += ' s4c-js'; try { if (sessionStorage.getItem('s4c-nav')) { h.className += ' s4c-arrive'; sessionStorage.removeItem('s4c-nav'); } } catch (e) {} })(document.documentElement);</script>
+</head>
+
+<body>
+
+<header class="site-header">
+<div class="header-inner">
+ <a class="brand" href="../../../" style="display: flex; align-items: center; justify-content: center; gap: 10px;  text-decoration: none; ">
+    <img src="../../../assets/images/logo.jpg" style="max-width: 30px; max-height: 30px; color: white;" alt="Studio4Core Logo"> 
+    Studio4Core
+    </a>
+<button class="menu-toggle" aria-label="Toggle menu" aria-expanded="false">
+<span></span><span></span><span></span>
+</button>
+<nav class="site-nav" aria-label="Primary navigation">
+<ul>
+<li><a href="../../projects/" class="active-page">Services</a></li>
+<!-- <li><a href="../../../AboutUs/">About</a></li>
+<li><a href="../../../News/">News</a></li> -->
+<li><a href="../../contact/">Contact</a></li>
+</ul>
+</nav>
+</div>
+</header>
+
+<div class="main">
+
+<div class="s4c-head">
+<div class="s4c-head-text">
+<span class="s4c-eyebrow">Portfolio &middot; Live from the studio</span>
+<h2>Architecture Projects</h2>
+<p>Architecture, interiors, landscape and urban design &mdash; filter the work below, or click the model to see how a building comes together.</p>
+</div>
+<div class="s4c-mini" data-s4c-mini="massing" data-drawing="projects/img/drawing.jpg" role="img" aria-label="Interactive 3D model of a Studio4Core building. Click to change the view.">
+<span class="s4c-mini-tag">Interactive model</span>
+</div>
+</div>
+<hr>
+
+<div id="myBtnContainer">
+<button class="btn active" onclick="filterSelection('all')"> Show all</button>
+<button class="btn" onclick="filterSelection('Architecture')"> Architecture</button>
+<button class="btn" onclick="filterSelection('Interior_Design')"> Interior Design</button>
+<button class="btn" onclick="filterSelection('Landscape')"> Landscape</button>
+<button class="btn" onclick="filterSelection('Urban_Design')"> Urban Design</button>
+</div>
+
+<div class="row" id="project-container">
+<div id="loading">Loading projects from Google Sheet...</div>
+</div>
+
+</div>
+  <footer id="footer">
+    <div class="footer-top">
+      <div class="footer-grid">
+        <div class="footer-col-main">
+          <h3 class="footer-brand">Studio4Core</h3>
+          <p>Multidisciplinary architecture and design studio crafting timeless spatial narratives.</p>
+           <a href="mailto:connect.studio4core@gmail.com" style="margin-top: 20px;">connect.studio4core@gmail.com</a>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px;">
+<a href="https://wa.me/918805513821?text=Hi,%20I%20want%20to%20connect.">+91 8805513821</a>
+           <a href="https://wa.me/917709315430?text=Hi,%20I%20want%20to%20connect.">+91 7709315430</a>
+            <a href="https://wa.me/918007605291?text=Hi,%20I%20want%20to%20connect.">+91 8007605291</a>
+            <a href="https://wa.me/919518581033?text=Hi,%20I%20want%20to%20connect.">+91 9518581033</a>
+          </div>
+        </div>
+
+        <div>
+          <h4>Services</h4>
+          <a href="../../../assets/projects/Architecture/?filter=Architecture">Architecture</a>
+          <a href="../../../assets/projects/Architecture/?filter=Interior_Design">Interior Design</a>
+          <a href="../../../assets/projects/Architecture/?filter=Landscape">Landscape</a>
+          <a href="../../../assets/projects/Architecture/?filter=Urban_Design">Urban Design</a>
+        </div>
+        
+        <div>
+          <h4>Company</h4>
+          <a href="../../../News/">News</a>
+          <a href="../../../assets/contact/">Contact us</a>
+        </div>
+
+        <div>
+          <h4>Follow Us</h4>
+          <div class="social">
+            <a href="https://www.instagram.com/studio4core/" target="_blank"><img src="../../../assets/images/social logo/instagram.png" alt="Instagram"></a>
+            <a href="https://www.linkedin.com/in/studio-4core-6b2b043b5/" target="_blank"><img src="../../../assets/images/social logo/linkedin.png" alt="LinkedIn"></a>
+            <!-- <a href="https://www.twitter.com" target="_blank"><img src="../../../assets/images/social logo/twitter.png" alt="Twitter"></a> -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- <div class="location">
+      <span><img src="assets/images/social logo/location.png" alt="Loc" width="18"> Pune</span>
+      <span><img src="assets/images/social logo/location.png" alt="Loc" width="18"> Mumbai</span>
+      <span><img src="assets/images/social logo/location.png" alt="Loc" width="18"> Delhi</span>
+    </div> -->
+
+    <div class="footer-bottom">
+      <p>© 2026 Studio4Core. All rights reserved.</p>
+    </div>
+  </footer>
+<script>
+// ==========================================
+// 1. CONFIGURATION
+// ==========================================
+const SHEET_ID = '1gtu1WSMvPOrPn1qzD2smIdSajVTqeOmH272c9LW6a1c';
+const SHEET_NAME = 'Architecture Projects'; 
+const SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(SHEET_NAME)}`;
+const IMAGE_PREFIX = ""; 
+
+// ==========================================
+// 2. HELPER: FIX GOOGLE DRIVE IMAGES
+// ==========================================
+function processImg(url) {
+    if(!url) return "https://via.placeholder.com/600x400?text=No+Image"; 
+    url = url.trim();
+
+    // Convert Drive Link to Thumbnail Link (Bypasses permissions/virus warnings)
+    if (url.includes('drive.google.com')) {
+        const idMatch = url.match(/\/d\/([a-zA-Z0-9_-]+)/);
+        if (idMatch && idMatch[1]) {
+            // Requesting width 800px
+            return `https://drive.google.com/thumbnail?id=${idMatch[1]}&sz=w800`;
+        }
+    }
+    return url;
+}
+
+// ==========================================
+// 3. FETCH DATA
+// ==========================================
+document.addEventListener("DOMContentLoaded", function() {
+    // Mobile menu toggle is handled by assets/js/script.js (a second binding here cancelled it out)
+
+    fetch(SHEET_URL)
+    .then(response => {
+        if (!response.ok) throw new Error("HTTP error " + response.status);
+        return response.text();
+    })
+    .then(csvText => {
+        const projects = parseCSV(csvText);
+        generateHTML(projects);
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        document.getElementById('project-container').innerHTML = 
+            `<div class="error-msg">Error loading data. Check console.</div>`;
+    });
+});
+
+// ==========================================
+// 4. PARSE CSV
+// ==========================================
+function parseCSV(csv) {
+    const lines = csv.split("\n");
+    const result = [];
+
+    // Skip Header Rows (Start at i=2)
+    for (let i = 2; i < lines.length; i++) {
+        const line = lines[i].trim();
+        if (!line) continue;
+
+        // Split by comma, respecting quotes
+        const columns = line.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/);
+
+        // Map Columns
+        const category    = cleanText(columns[1]); 
+        const title       = cleanText(columns[2]); 
+        const imageURL    = cleanText(columns[3]); 
+        const description = cleanText(columns[4]); 
+
+        // Validate Data
+        if(title && title.toLowerCase() !== "title" && category.toLowerCase() !== "category") {
+            result.push({ category, title, imageURL, description });
+        }
+    }
+    return result;
+}
+
+function cleanText(text) {
+    if (!text) return "";
+    return text.replace(/^"|"$/g, '').trim(); 
+}
+
+// ==========================================
+// 5. GENERATE CARDS & HANDLE FILTER
+// ==========================================
+function generateHTML(data) {
+    const container = document.getElementById('project-container');
+    container.innerHTML = ""; 
+
+    if(data.length === 0) {
+        container.innerHTML = "<p style='text-align:center;'>No projects found.</p>";
+        return;
+    }
+
+    data.forEach(project => {
+        // 1. Use the Image Processor
+        const finalImage = processImg(project.imageURL);
+
+        // 2. Fix Link Path (Assuming project.html is in same folder)
+        const link = `projects/?project=${encodeURIComponent(project.title)}`;
+
+        const card = `
+          <div class="column ${project.category} show">
+            <a href="${link}" class="project-link">
+            <div class="content">
+              <img src="${finalImage}" alt="${project.title}" onerror="this.src='https://via.placeholder.com/600x400?text=Image+Error'">
+              
+              <div class="text-overlay">
+                <h4>${project.title}</h4>
+                <p>${project.description}</p>
+              </div>
+
+            </div>
+            </a>
+          </div>
+        `;
+        container.innerHTML += card;
+    });
+
+    // === CHECK URL FOR FILTER ===
+    const urlParams = new URLSearchParams(window.location.search);
+    const activeFilter = urlParams.get('filter');
+
+    if (activeFilter) {
+        // Apply filter
+        filterSelection(activeFilter);
+        
+        // Highlight button
+        const btnContainer = document.getElementById("myBtnContainer");
+        const btns = btnContainer.getElementsByClassName("btn");
+        for (let i = 0; i < btns.length; i++) {
+            btns[i].className = btns[i].className.replace(" active", "");
+            if(btns[i].getAttribute("onclick").includes(`'${activeFilter}'`)) {
+                btns[i].className += " active";
+            }
+        }
+    } else {
+        filterSelection("all");
+    }
+}
+
+// ==========================================
+// 6. FILTER LOGIC
+// ==========================================
+function filterSelection(c) {
+  var x = document.getElementsByClassName("column");
+  if (c == "all") c = "";
+  for (var i = 0; i < x.length; i++) {
+    w3RemoveClass(x[i], "show");
+    if (x[i].className.indexOf(c) > -1) w3AddClass(x[i], "show");
+  }
+}
+
+function w3AddClass(element, name) {
+  var i, arr1, arr2;
+  arr1 = element.className.split(" ");
+  arr2 = name.split(" ");
+  for (i = 0; i < arr2.length; i++) {
+    if (arr1.indexOf(arr2[i]) == -1) {element.className += " " + arr2[i];}
+  }
+}
+
+function w3RemoveClass(element, name) {
+  var i, arr1, arr2;
+  arr1 = element.className.split(" ");
+  arr2 = name.split(" ");
+  for (i = 0; i < arr2.length; i++) {
+    while (arr1.indexOf(arr2[i]) > -1) {
+      arr1.splice(arr1.indexOf(arr2[i]), 1);      
+    }
+  }
+  element.className = arr1.join(" ");
+}
+
+// Button Click Listener
+var btnContainer = document.getElementById("myBtnContainer");
+var btns = btnContainer.getElementsByClassName("btn");
+for (var i = 0; i < btns.length; i++) {
+  btns[i].addEventListener("click", function(){
+    var current = document.getElementsByClassName("active");
+    if(current.length > 0) current[0].className = current[0].className.replace(" active", "");
+    this.className += " active";
+  });
+}
+</script>
+<script src="../../../assets/js/script.js"></script>
+<script src="../../../assets/js/experience.js"></script>
+<script src="../../../assets/js/s4c-3d.js"></script>
+</body>
+</html>

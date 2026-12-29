@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="index, follow, max-image-preview:large">
+
+<!-- Dynamic SEO: Set title/meta from URL param before page renders -->
+<script>
+(function() {
+  var params = new URLSearchParams(window.location.search);
+  var project = params.get('project');
+  if (project) {
+    var name = decodeURIComponent(project).replace(/%20/g, ' ');
+    document.title = name + ' | Studio4Core - Architecture & Design Portfolio';
+    
+    var desc = document.createElement('meta');
+    desc.name = 'description';
+    desc.content = name + ' - View project details, images, and design approach by Studio4Core, a multidisciplinary architecture and design studio in India.';
+    document.head.appendChild(desc);
+
+    var ogTitle = document.createElement('meta');
+    ogTitle.setAttribute('property', 'og:title');
+    ogTitle.content = name + ' | Studio4Core';
+    document.head.appendChild(ogTitle);
+
+    var ogDesc = document.createElement('meta');
+    ogDesc.setAttribute('property', 'og:description');
+    ogDesc.content = name + ' - Architecture & Design project by Studio4Core.';
+    document.head.appendChild(ogDesc);
+
+    var ogUrl = document.createElement('meta');
+    ogUrl.setAttribute('property', 'og:url');
+    ogUrl.content = window.location.href;
+    document.head.appendChild(ogUrl);
+
+    var canonical = document.createElement('link');
+    canonical.rel = 'canonical';
+    canonical.href = window.location.href;
+    document.head.appendChild(canonical);
+
+    // Point Google to the static SEO page via a link tag
+    var seoPage = document.createElement('link');
+    seoPage.rel = 'alternate';
+    seoPage.href = 'seo-' + encodeURIComponent(project) + '.html';
+    document.head.appendChild(seoPage);
+  } else {
+    document.title = 'Project Details | Studio4Core';
+    var descFallback = document.createElement('meta');
+    descFallback.name = 'description';
+    descFallback.content = 'View detailed project information from Studio4Core architecture and design portfolio.';
+    document.head.appendChild(descFallback);
+  }
+})();
+</script>
+
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Studio4Core">
+<meta property="og:image" content="https://www.studio4core.com/assets/images/logo.jpg">
+
+<link rel="icon" type="image/png" href="../../../../assets/images/logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="../../../css/style.css">
+<link rel="stylesheet" href="../../../css/detailproject.css">
+
+<style>
+  /* Loading State */
+   .site-header {
+      background: rgba(250, 249, 247, 0.9) !important; 
+      backdrop-filter: blur(20px) !important;
+      -webkit-backdrop-filter: blur(20px) !important;
+      border-bottom: 1px solid rgba(0,0,0,0.05) !important;
+
+    }
+    .site-header .brand, .site-header .site-nav a { color: #111 !important; }
+    .site-header .menu-toggle span { background: #111 !important; }
+  #loading { 
+    text-align: center; 
+    padding: 100px 20px; 
+    font-size: 1.2rem; 
+    color: #888; 
+  }
+  .error-msg {
+    color: red;
+    text-align: center;
+    padding: 100px;
+  }
+  
+  /* Preserve Paragraphs from Sheet */
+  .component-text {
+    white-space: pre-line; 
+  }
+
+  /* Gallery Grid Style */
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    gap: 20px;
+    margin-top: 40px;
+  }
+  .gallery-grid img {
+    width: 100%;
+    height: 300px;
+    object-fit: cover;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: transform 0.3s;
+  }
+  .gallery-grid img:hover {
+    transform: translateY(-5px);
+  }
+/* =========================================
+    YOUTUBE "CINEMATIC CROP" STYLE (NO ZOOM)
+    ========================================= */
+.video-hero-container {
+  position: relative;
+  width: 100%;
+  /* Standard 16:9 ratio is 56.25%. 
+     We use 45% to make the container SHORTER. 
+     This forces the top and bottom of the video to get cut off.
+  */
+  padding-bottom: 45%; 
+  height: 0;
+  background: #000;
+  overflow: hidden; /* CRITICAL: Clips the excess top/bottom */
+  margin-bottom: 30px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+.video-hero-container iframe {
+  position: absolute;
+  /* NO ZOOM applied here. Width stays 100% for maximum sharpness. */
+  width: 100%;    
+  /* We make the iframe taller than the container */
+  height: 125%;   
+  /* Center the video vertically so it crops evenly */
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  
+  border: 0;
+  pointer-events: none; /* Makes it unclickable */
+}
+
+  /* =========================================
+     PROJECT HEADER (consistent layout)
+     ========================================= */
+  .project-header {
+    padding-top: 50px;
+    margin-bottom: 40px;
+  }
+  .project-breadcrumb {
+    font-size: 0.85rem;
+    color: #666;
+    margin-bottom: 15px;
+    word-wrap: break-word;
+  }
+  .project-breadcrumb a {
+    color: #666;
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .project-breadcrumb a:hover { color: #000; }
+  .project-h1.component-title {
+    margin: 0 0 12px 0 !important;
+    font-size: clamp(1.6rem, 4.2vw, 3rem) !important;
+    line-height: 1.15 !important;
+    word-wrap: break-word;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+  .project-subtitle {
+    font-size: 1rem;
+    color: #555;
+    margin: 0;
+    line-height: 1.5;
+  }
+  .project-subtitle a {
+    color: #000;
+    font-weight: 600;
+    text-decoration: none;
+    border-bottom: 1px solid currentColor;
+  }
+  @media (max-width: 768px) {
+    .project-header { padding-top: 30px; margin-bottom: 25px; }
+    .project-h1.component-title { font-size: clamp(1.4rem, 6vw, 2.2rem) !important; }
+    .project-subtitle { font-size: 0.9rem; }
+  }
+  @media (max-width: 480px) {
+    .project-h1.component-title { font-size: clamp(1.3rem, 7vw, 1.9rem) !important; }
+    .project-subtitle { font-size: 0.85rem; }
+  }
+
+  /* =========================================
+     LIGHTBOX NAVIGATION STYLES
+     ========================================= */
+  .lightbox-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background-color: rgba(255, 255, 255, 0.1);
+    color: white;
+    border: none;
+    font-size: 3rem;
+    padding: 10px 20px;
+    cursor: pointer;
+    z-index: 1002;
+    border-radius: 5px;
+    user-select: none;
+    transition: background 0.3s;
+  }
+  .lightbox-nav:hover {
+    background-color: rgba(255, 255, 255, 0.3);
+    color: #f0c14a;
+  }
+  .lightbox-prev { left: 20px; }
+  .lightbox-next { right: 20px; }
+
+  @media (max-width: 600px) {
+    .lightbox-nav { font-size: 2rem; padding: 5px 10px; }
+    .lightbox-prev { left: 10px; }
+    .lightbox-next { right: 10px; }
+  }
+</style>
+<link rel="stylesheet" href="../../../css/experience.css">
+<script>(function (h) { h.className += ' s4c-js'; try { if (sessionStorage.getItem('s4c-nav')) { h.className += ' s4c-arrive'; sessionStorage.removeItem('s4c-nav'); } } catch (e) {} })(document.documentElement);</script>
+</head>
+
+<body>
+
+<header class="site-header">
+    <div class="header-inner">
+       <a class="brand" href="../../../../" style="display: flex; align-items: center; justify-content: center; gap: 10px;  text-decoration: none; ">
+    <img src="../../../../assets/images/logo.jpg" style="max-width: 30px; max-height: 30px; color: white;" alt="Studio4Core Logo"> 
+    Studio4Core
+    </a>
+
+      <button class="menu-toggle" aria-label="Toggle menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav class="site-nav" aria-label="Primary navigation">
+        <ul>
+          <li><a href="../../" class="active-page">Services</a></li>
+          <!-- <li><a href="../../../../AboutUs/">About</a></li>
+          <li><a href="../../../../News/">News</a></li> -->
+          <li><a href="../../../contact/">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+</header>
+
+<main class="component-body" id="dynamic-content">
+  <div id="loading">Loading project details...</div>
+</main>
+  <footer id="footer">
+    <div class="footer-top">
+      <div class="footer-grid">
+        <div class="footer-col-main">
+          <h3 class="footer-brand">Studio4Core</h3>
+          <p>Multidisciplinary architecture and design studio crafting timeless spatial narratives.</p>
+          <a href="mailto:connect.studio4core@gmail.com" style="margin-top: 20px;">connect.studio4core@gmail.com</a>
+                    <div class="footer-phones" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px;">
+<a href="https://wa.me/918805513821?text=Hi,%20I%20want%20to%20connect.">+91 8805513821</a>
+           <a href="https://wa.me/917709315430?text=Hi,%20I%20want%20to%20connect.">+91 7709315430</a>
+            <a href="https://wa.me/918007605291?text=Hi,%20I%20want%20to%20connect.">+91 8007605291</a>
+            <a href="https://wa.me/919518581033?text=Hi,%20I%20want%20to%20connect.">+91 9518581033</a>
+          </div>
+        </div>
+
+        <div>
+          <h4>Services</h4>
+          <a href="../../../../assets/projects/Architecture/?filter=Architecture">Architecture</a>
+          <a href="../../../../assets/projects/Architecture/?filter=Interior_Design">Interior Design</a>
+          <a href="../../../../assets/projects/Architecture/?filter=Landscape">Landscape</a>
+          <a href="../../../../assets/projects/Architecture/?filter=Urban_Design">Urban Design</a>
+        </div>
+        
+        <div>
+          <h4>Company</h4>
+          <a href="../../../../News/">News</a>
+          <a href="../../../../assets/contact/">Contact us</a>
+        </div>
+
+        <div>
+          <h4>Follow Us</h4>
+          <div class="social">
+            <a href="https://www.instagram.com/studio4core/" target="_blank"><img src="../../../../assets/images/social logo/instagram.png" alt="Instagram"></a>
+            <a href="https://www.linkedin.com/in/studio-4core-6b2b043b5/" target="_blank"><img src="../../../../assets/images/social logo/linkedin.png" alt="LinkedIn"></a>
+            <!-- <a href="https://www.twitter.com" target="_blank"><img src="../../../../assets/images/social logo/twitter.png" alt="Twitter"></a> -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- <div class="location">
+      <span><img src="assets/images/social logo/location.png" alt="Loc" width="18"> Pune</span>
+      <span><img src="assets/images/social logo/location.png" alt="Loc" width="18"> Mumbai</span>
+      <span><img src="assets/images/social logo/location.png" alt="Loc" width="18"> Delhi</span>
+    </div> -->
+
+    <div class="footer-bottom">
+      <p>© 2026 Studio4Core. All rights reserved.</p>
+    </div>
+  </footer>
+
+<div id="lightbox" class="lightbox">
+  <span class="lightbox-close">&times;</span>
+  <button class="lightbox-nav lightbox-prev" id="lb-prev">&#10094;</button>
+  <button class="lightbox-nav lightbox-next" id="lb-next">&#10095;</button>
+  <img id="lightbox-img" class="lightbox-content">
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js"></script>
+
+<script>
+// ==========================================
+// 1. CONFIGURATION
+// ==========================================
+const SHEET_ID = '1gtu1WSMvPOrPn1qzD2smIdSajVTqeOmH272c9LW6a1c';
+const SHEET_NAME = 'project details'; 
+const SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(SHEET_NAME)}`;
+const IMAGE_PREFIX = ""; 
+
+// ==========================================
+// 2. HELPER: FIX GOOGLE DRIVE IMAGES & VIDEO
+// ==========================================
+function processImg(url) {
+    if(!url) return "https://via.placeholder.com/800x600?text=No+Image"; 
+    url = url.trim();
+
+    // Convert Drive Link to Thumbnail Link
+    if (url.includes('drive.google.com')) {
+        const idMatch = url.match(/\/d\/([a-zA-Z0-9_-]+)/);
+        if (idMatch && idMatch[1]) {
+            return `https://drive.google.com/thumbnail?id=${idMatch[1]}&sz=w4000`;
+        }
+    }
+    if(IMAGE_PREFIX && !url.startsWith("http")) return IMAGE_PREFIX + url;
+    return url;
+}
+
+
+// ==========================================
+// 3. MAIN LOGIC
+// ==========================================
+const urlParams = new URLSearchParams(window.location.search);
+console.log(urlParams);
+const projectToFind = urlParams.get('project'); 
+console.log(projectToFind);
+document.addEventListener("DOMContentLoaded", function() {
+    // Mobile menu toggle is handled by assets/js/script.js (a second binding here cancelled it out)
+
+    if(!projectToFind) {
+        document.getElementById('dynamic-content').innerHTML = "<div class='error-msg'>No project specified.<br><a href='Architecture.html'>Go back to projects</a></div>";
+        return;
+    }
+
+    fetch(SHEET_URL)
+    .then(r => r.text())
+    .then(csvText => {
+        Papa.parse(csvText, {
+            header: false,
+            complete: function(results) {
+                const rows = results.data;
+                const myProjectRow = rows.find(row => row[2] && row[2].trim() === projectToFind.trim());
+                
+//                 for (let i = 0; i < rows.length; i++) {
+//     console.log(" : " + rows[i][2]);
+// }
+
+                if(myProjectRow) {
+                    const p = mapRowToProject(myProjectRow);
+                    renderPage(p);
+                    console.log("Napul : " +p);
+                } else {
+                    document.getElementById('dynamic-content').innerHTML = `<div class='error-msg'>Project "${projectToFind}" not found.</div>`;
+                }
+            }
+        });
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        document.getElementById('dynamic-content').innerHTML = `<div class='error-msg'>Error loading data.</div>`;
+    });
+});
+
+// ==========================================
+// 4. MAP ROW TO OBJECT
+// ==========================================
+function mapRowToProject(cols) {
+    // UPDATED MAPPING:
+    // Added videoUrl at Column L (Index 11)
+    return {
+        category:    cols[1],
+        title:       cols[2],
+        heroImage:   cols[3],
+        description: cols[4],
+        client:      cols[5],
+        location:    cols[6],
+        status:      cols[7],
+        area:        cols[8],
+        descImage:   cols[9],
+        galleryRaw:  cols[10] || "",
+        videoUrl:    cols[11] || "" // <--- NEW VIDEO COLUMN
+    };
+}
+
+function processVideo(url) {
+    if (!url) return null;
+    url = url.trim();
+    
+    // Regex matches: youtu.be/ID or youtube.com/watch?v=ID
+    const ytMatch = url.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=))([^&?]+)/);
+    
+    if (ytMatch && ytMatch[1]) {
+        const vidId = ytMatch[1];
+        // CHANGE 1: Use 'www.youtube-nocookie.com'
+        // CHANGE 2: Add 'iv_load_policy=3' to hide annotations
+        return `https://www.youtube-nocookie.com/embed/${vidId}?autoplay=1&mute=1&controls=0&loop=1&playlist=${vidId}&showinfo=0&modestbranding=1&rel=0&iv_load_policy=3`;
+    }
+
+    // Dropbox Fix
+    if (url.includes('dropbox.com')) {
+        return url.replace('www.dropbox.com', 'dl.dropboxusercontent.com').replace('?dl=0', '');
+    }
+
+    return url;
+}
+
+
+/* ==========================================
+   5. RENDER FUNCTION
+   ========================================== */
+function renderPage(p) {
+    const container = document.getElementById('dynamic-content');
+    
+    // Normalize data
+    var locParts = (p.location || '').split(',').map(function(s){return s.trim();}).filter(Boolean);
+    var city = locParts[0] || '';
+    var fullLoc = locParts.join(', ');
+    var cleanCategory = (p.category || 'Architecture').replace(/_/g, ' ').trim();
+    
+    // Process Media
+    const heroImg = processImg(p.heroImage);
+    const descImg = processImg(p.descImage);
+    
+    // Process Video URL
+    const rawVideoUrl = p.videoUrl ? p.videoUrl.trim() : "";
+    const processedVideoUrl = processVideo(rawVideoUrl);
+
+    let heroMediaHTML;
+    
+    if (processedVideoUrl) {
+        // CHECK: Is it YouTube (iframe) or Direct File (video tag)?
+        if (processedVideoUrl.includes('/embed/')) {
+            // RENDER YOUTUBE IFRAME
+            heroMediaHTML = `
+                <div class="video-hero-container">
+                    <iframe 
+                        src="${processedVideoUrl}" 
+                        allow="autoplay; encrypted-media" 
+                        allowfullscreen>
+                    </iframe>
+                </div>`;
+        } else {
+            // RENDER DIRECT VIDEO (Dropbox / GitHub)
+            heroMediaHTML = `
+                <div class="video-hero-container">
+                    <video autoplay muted loop playsinline>
+                        <source src="${processedVideoUrl}" type="video/mp4">
+                    </video>
+                </div>`;
+        }
+    } else {
+        // FALLBACK: HERO IMAGE
+        heroMediaHTML = `
+            <div class="single-img">
+                <img src="${heroImg}" alt="${p.title}" class="lightbox-trigger" onerror="this.src='https://via.placeholder.com/800x600?text=Image+Error'">
+            </div>`;
+    }
+    
+    // Process Gallery
+    const galleryHTML = p.galleryRaw.split(',')
+        .map(u => u.trim())
+        .filter(u => u.length > 5)
+        .map((url, i) => {
+            const cityForAlt = (p.location || '').split(',')[0].trim();
+            const altText = `${p.title} ${(p.category || 'Architecture').replace(/_/g, ' ')} project${cityForAlt ? ' in ' + cityForAlt : ''} - photo ${i + 1}`;
+            return `<img src="${processImg(url)}" alt="${altText}" loading="lazy">`;
+        })
+        .join('');
+
+    container.innerHTML = `
+      <div class="project-header">
+        <nav aria-label="breadcrumb" class="project-breadcrumb">
+          <a href="../../../../">Home</a> &rsaquo;
+          <a href="../">Projects</a> &rsaquo;
+          <span>${p.title}</span>
+        </nav>
+        <h1 class="component-title component-head project-h1">${p.title}${city ? ', ' + city : ''}</h1>
+        <p class="project-subtitle"><strong>${cleanCategory}</strong> project${fullLoc ? ' in <strong>' + fullLoc + '</strong>' : ''} &mdash; Designed by <a href="https://www.studio4core.com">Studio4Core</a></p>
+      </div>
+
+      ${heroMediaHTML}
+
+      <div class="component-menu">
+        <div><p class="component-menu-title">Project Client</p><p>${p.client || 'N/A'}</p></div>
+        <div><p class="component-menu-title">Project Category</p><p>${cleanCategory}</p></div>
+        <div><p class="component-menu-title">Location</p><p>${fullLoc || 'N/A'}</p></div>
+        <div><p class="component-menu-title">Status</p><p>${p.status || 'Completed'}</p></div>
+        <div><p class="component-menu-title">Area</p><p>${p.area || 'N/A'}</p></div>
+      </div>
+
+      <div class="img-text">
+        <img src="${descImg}" alt="Detail Shot" class="lightbox-trigger" onerror="this.src='https://via.placeholder.com/600x400?text=Image+Error'">
+        <p class="component-text">${p.description}</p>
+      </div>
+
+      <div class="single-text">
+        <h2 class="component-title">Photos</h2>
+      </div>
+
+      <div class="gallery-grid">
+        ${galleryHTML}
+      </div>
+
+      <div class="paginationbox">
+        <div class="prev-next-title">
+          <a href="../">
+            <span>Back to</span>
+            <div class="component-title prev-next">All Projects</div>
+          </a>
+        </div>
+      </div>
+    `;
+
+    setTimeout(initLightbox, 100);
+
+    // Update title with full location info now that data is loaded
+    document.title = fullLoc
+      ? p.title + ', ' + fullLoc + ' | ' + cleanCategory + ' by Studio4Core'
+      : p.title + ' | ' + cleanCategory + ' by Studio4Core';
+
+    // Update meta description with real content
+    var metaDesc = document.querySelector('meta[name="description"]');
+    if (metaDesc && p.description) {
+      metaDesc.content = p.description.replace(/\s+/g, ' ').substring(0, 155);
+    }
+
+    // Inject Open Graph image alt + Twitter card tags
+    var galleryUrls = (p.galleryRaw || '').split(',').map(u => u.trim()).filter(u => u.length > 5).slice(0, 5).map(processImg);
+    var heroImgUrl = processImg(p.heroImage);
+
+    var ogImgAlt = document.createElement('meta');
+    ogImgAlt.setAttribute('property', 'og:image:alt');
+    ogImgAlt.content = p.title + ' - ' + cleanCategory + ' by Studio4Core';
+    document.head.appendChild(ogImgAlt);
+
+    var ogImg = document.createElement('meta');
+    ogImg.setAttribute('property', 'og:image');
+    ogImg.content = heroImgUrl;
+    document.head.appendChild(ogImg);
+
+    var ogLocale = document.createElement('meta');
+    ogLocale.setAttribute('property', 'og:locale');
+    ogLocale.content = 'en_IN';
+    document.head.appendChild(ogLocale);
+
+    var twCard = document.createElement('meta');
+    twCard.name = 'twitter:card';
+    twCard.content = 'summary_large_image';
+    document.head.appendChild(twCard);
+
+    var twTitle = document.createElement('meta');
+    twTitle.name = 'twitter:title';
+    twTitle.content = document.title;
+    document.head.appendChild(twTitle);
+
+    var twImg = document.createElement('meta');
+    twImg.name = 'twitter:image';
+    twImg.content = heroImgUrl;
+    document.head.appendChild(twImg);
+
+    var articleAuthor = document.createElement('meta');
+    articleAuthor.setAttribute('property', 'article:author');
+    articleAuthor.content = 'Studio4Core';
+    document.head.appendChild(articleAuthor);
+
+    // Inject CreativeWork structured data for SEO
+    var schema = document.createElement('script');
+    schema.type = 'application/ld+json';
+    schema.textContent = JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "CreativeWork",
+      "name": p.title,
+      "alternateName": city ? p.title + ' ' + city : p.title,
+      "description": p.description ? p.description.replace(/\s+/g, ' ').substring(0, 500) : '',
+      "image": [heroImgUrl].concat(galleryUrls),
+      "author": {
+        "@type": "Organization",
+        "name": "Studio4Core",
+        "url": "https://www.studio4core.com",
+        "logo": "https://www.studio4core.com/assets/images/logo.jpg",
+        "sameAs": ["https://www.instagram.com/studio4core/", "https://www.linkedin.com/in/studio-4core-6b2b043b5/"]
+      },
+      "creator": {
+        "@type": "Organization",
+        "name": "Studio4Core",
+        "url": "https://www.studio4core.com"
+      },
+      "locationCreated": {
+        "@type": "Place",
+        "name": fullLoc || 'India',
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": city,
+          "addressRegion": locParts[1] || '',
+          "addressCountry": "IN"
+        }
+      },
+      "genre": cleanCategory,
+      "url": window.location.href
+    });
+    document.head.appendChild(schema);
+
+    // Inject BreadcrumbList structured data
+    var breadcrumb = document.createElement('script');
+    breadcrumb.type = 'application/ld+json';
+    breadcrumb.textContent = JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.studio4core.com/"},
+        {"@type": "ListItem", "position": 2, "name": "Projects", "item": "https://www.studio4core.com/assets/projects/Architecture/"},
+        {"@type": "ListItem", "position": 3, "name": p.title, "item": window.location.href}
+      ]
+    });
+    document.head.appendChild(breadcrumb);
+}
+// ==========================================
+// 6. LIGHTBOX LOGIC
+// ==========================================
+function initLightbox() {
+    const lb = document.getElementById("lightbox");
+    const lbImg = document.getElementById("lightbox-img");
+    const closeBtn = document.querySelector(".lightbox-close");
+    const nextBtn = document.getElementById("lb-next");
+    const prevBtn = document.getElementById("lb-prev");
+
+    const images = Array.from(document.querySelectorAll("#dynamic-content img"));
+    let currentIndex = 0;
+
+    images.forEach((img, index) => {
+        img.style.cursor = "pointer"; 
+        img.addEventListener("click", () => {
+            currentIndex = index;
+            updateLightboxImage();
+            lb.style.display = "flex";
+        });
+    });
+
+    function updateLightboxImage() {
+        if(images[currentIndex]) {
+            lbImg.src = images[currentIndex].src;
+        }
+    }
+
+    function showNext() {
+        currentIndex++;
+        if (currentIndex >= images.length) currentIndex = 0; 
+        updateLightboxImage();
+    }
+
+    function showPrev() {
+        currentIndex--;
+        if (currentIndex < 0) currentIndex = images.length - 1; 
+        updateLightboxImage();
+    }
+
+    nextBtn.onclick = (e) => { e.stopPropagation(); showNext(); };
+    prevBtn.onclick = (e) => { e.stopPropagation(); showPrev(); };
+
+    document.onkeydown = (e) => {
+        if (lb.style.display === "flex") {
+            if (e.key === "ArrowRight") showNext();
+            if (e.key === "ArrowLeft") showPrev();
+            if (e.key === "Escape") lb.style.display = "none";
+        }
+    };
+
+    closeBtn.onclick = () => lb.style.display = "none";
+    lb.onclick = (e) => {
+        if (e.target === lb) lb.style.display = "none";
+    };
+}
+</script>
+<script src="../../../js/script.js"></script>
+<script src="../../../js/experience.js"></script>
+</body>
+</html>
