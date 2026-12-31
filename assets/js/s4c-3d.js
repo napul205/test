@@ -11,7 +11,11 @@
   var mq = function (q) { return !!(window.matchMedia && window.matchMedia(q).matches); };
   var reduceMotion = mq('(prefers-reduced-motion: reduce)');
   var finePointer = mq('(pointer: fine)');
-  var threeP = null;
+  var threeP = null, villaP = null;
+  var VILLA_SRC = (function () {
+    var me = document.currentScript && document.currentScript.src;
+    return me ? me.replace(/js\/s4c-3d\.js.*$/, 'models/villa.js') : '/assets/models/villa.js';
+  })();
 
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
   function lerp(a, b, t) { return a + (b - a) * t; }
@@ -38,29 +42,62 @@
     return threeP;
   }
 
+  /* The villa ships as a base64 GLB inside a script, so it also loads when a page is opened straight from disk. */
+  function loadVilla() {
+    if (!villaP) {
+      villaP = new Promise(function (resolve, reject) {
+        var tag = document.createElement('script');
+        tag.async = true;
+        tag.src = VILLA_SRC;
+        tag.onload = function () {
+          if (window.S4C_VILLA) resolve(window.S4C_VILLA); else reject(new Error('villa model is empty'));
+          window.S4C_VILLA = null;
+        };
+        tag.onerror = function () { reject(new Error('villa model not found: ' + VILLA_SRC)); };
+        document.head.appendChild(tag);
+      }).then(readGLB);
+    }
+    return villaP;
+  }
+
+  function readGLB(b64) {
+    var bin = atob(b64), bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    var head = new DataView(bytes.buffer), len = head.getUint32(12, true);
+    var json = JSON.parse(new TextDecoder().decode(bytes.subarray(20, 20 + len)));
+    var body = bytes.buffer.slice(28 + len);
+    return Promise.all((json.images || []).map(function (im) {
+      return new Promise(function (resolve, reject) {
+        var v = json.bufferViews[im.bufferView];
+        var url = URL.createObjectURL(new Blob([new Uint8Array(body, v.byteOffset, v.byteLength)], { type: im.mimeType }));
+        var img = new Image();
+        img.onload = function () { URL.revokeObjectURL(url); resolve(img); };
+        img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('villa texture failed to decode')); };
+        img.src = url;
+      });
+    })).then(function (images) { return { json: json, body: body, images: images }; });
+  }
+
   var PAL = {
-    ink: 0x15171a, plaster: 0xf2efe9, stone: 0xc9c1b3, slab: 0xe0dbd2, concrete: 0xc6c1b8,
-    column: 0xeeece7, glass: 0x9dbbc1, frame: 0x2c323b, brick: 0xa85a38, wood: 0x9b6f48,
-    water: 0x5d8f98, lawn: 0xd0d8c2, trunk: 0x6d5a47, city: 0xeae7e1, plant: 0x7e9470,
-    fabric: 0xd8d0c3, walnut: 0x7a5236, dark: 0x3a3f47, partition: 0xe7e2d8
+    ink: 0x15171a, glass: 0x9dbbc1, lawn: 0xd0d8c2, trunk: 0x6d5a47, city: 0xeae7e1
   };
 
   /* Scene states: target (tx,ty,tz), radius r, azimuth az, polar pol, screen offset sx/sy (desktop) and my (mobile),
      explode e, ghost g, blueprint b, structure s, trees t, city c. */
   var STATES = {
-    hero:         { tx: 0.5, ty: 3.6, tz: 0, r: 54, az: 0.62, pol: 1.16, sx: 0.2, sy: 0.05, my: 0.17, e: 0, g: 0, b: 0, s: 0, t: 0.55, c: 0 },
-    architecture: { tx: 0, ty: 4.2, tz: 0, r: 44, az: -0.55, pol: 1.2, sx: -0.2, sy: 0, my: 0.12, e: 0, g: 0, b: 0, s: 0, t: 0.35, c: 0 },
-    interior:     { tx: 0, ty: 5.5, tz: 0, r: 50, az: 0.3, pol: 0.92, sx: -0.2, sy: 0, my: 0.12, e: 1, g: 1, b: 0, s: 0, t: 0.2, c: 0 },
+    hero:         { tx: 0.5, ty: 3.6, tz: 0, r: 62, az: 0.62, pol: 1.16, sx: 0.2, sy: 0.05, my: 0.17, e: 0, g: 0, b: 0, s: 0, t: 0.55, c: 0 },
+    architecture: { tx: 0, ty: 4.2, tz: 0, r: 54, az: -0.55, pol: 1.2, sx: -0.2, sy: 0, my: 0.12, e: 0, g: 0, b: 0, s: 0, t: 0.35, c: 0 },
+    interior:     { tx: 0, ty: 7.5, tz: 0, r: 66, az: 0.3, pol: 0.92, sx: -0.2, sy: 0, my: 0.12, e: 1, g: 1, b: 0, s: 0, t: 0.2, c: 0 },
     landscape:    { tx: 0, ty: 2, tz: 0, r: 82, az: 0.95, pol: 0.98, sx: -0.2, sy: 0, my: 0.12, e: 0, g: 0, b: 0, s: 0, t: 1, c: 0 },
     urban:        { tx: 0, ty: 0, tz: 0, r: 150, az: 0.25, pol: 0.78, sx: -0.2, sy: 0, my: 0.12, e: 0, g: 0, b: 0, s: 0, t: 1, c: 1 },
     context:      { tx: 0, ty: 1, tz: 0, r: 105, az: -0.75, pol: 0.86, sx: 0.2, sy: 0, my: 0.2, e: 0, g: 0, b: 0, s: 0, t: 1, c: 0.65 },
-    precision:    { tx: 0, ty: 0, tz: 0, r: 58, az: 0, pol: 0.3, sx: 0.2, sy: 0, my: 0.2, e: 0, g: 0, b: 1, s: 0, t: 0, c: 0 },
-    construction: { tx: 0, ty: 5.5, tz: 0, r: 56, az: 0.95, pol: 1.05, sx: 0.2, sy: 0, my: 0.2, e: 0.55, g: 0, b: 0, s: 1, t: 0, c: 0 },
-    detail:       { tx: 8.4, ty: 5.4, tz: 4.6, r: 17, az: 0.38, pol: 1.38, sx: 0.2, sy: 0, my: 0.2, e: 0, g: 0, b: 0, s: 0, t: 0.3, c: 0 }
+    precision:    { tx: 0, ty: 0, tz: 0, r: 66, az: 0, pol: 0.3, sx: 0.2, sy: 0, my: 0.2, e: 0, g: 0, b: 1, s: 0, t: 0, c: 0 },
+    construction: { tx: 0, ty: 5.5, tz: 0, r: 64, az: 0.95, pol: 1.05, sx: 0.2, sy: 0, my: 0.2, e: 0.55, g: 0, b: 0, s: 1, t: 0, c: 0 },
+    detail:       { tx: 7.5, ty: 5.6, tz: 6, r: 22, az: 0.38, pol: 1.38, sx: 0.2, sy: 0, my: 0.2, e: 0, g: 0, b: 0, s: 0, t: 0.3, c: 0 }
   };
   var KEYS = Object.keys(STATES.hero);
 
-  /* Studio-light environment made from a few emissive panels, so glass and water have something to reflect. */
+  /* Studio-light environment made from a few emissive panels, so glass and metal have something to reflect. */
   function makeEnv(THREE, renderer) {
     var env = new THREE.Scene();
     var room = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: 0x84878b, side: THREE.BackSide }));
@@ -112,9 +149,9 @@
     return new THREE.CanvasTexture(cv);
   }
 
-  /* Procedural modernist house: glass ground floor, cantilevered first floor with ribbon window and brick jali,
-     roof terrace with pavilion and pergola, stair core, pool, trees, city blocks and the site drawing. */
-  function buildModel(THREE, opt) {
+  /* The studio's villa, split by floor (site, stair core, ground floor, first floor, roof trim, roof) and by category
+     so floors can separate and walls can fade, plus procedural trees, city blocks and the site drawing. */
+  function buildModel(THREE, villa, opt) {
     opt = opt || {};
     var env = opt.env || null;
     var cats = {}, G = {};
@@ -124,9 +161,6 @@
     var drop = { site: 0, core: 0, f0: 0, f1: 0, f2: 0, f3: 0 };
 
     var unit = new THREE.BoxGeometry(1, 1, 1);
-    var unitEdges = new THREE.EdgesGeometry(unit);
-    var cyl = new THREE.CylinderGeometry(0.5, 0.5, 1, 18);
-    var cylEdges = new THREE.EdgesGeometry(cyl, 30);
     var ico = new THREE.IcosahedronGeometry(1, 0);
 
     function category(name, base, alwaysT) {
@@ -145,142 +179,63 @@
       c.mats.push(m);
       return m;
     }
-    function place(o, x0, x1, y0, y1, z0, z1) {
-      o.scale.set(x1 - x0, y1 - y0, z1 - z0);
-      o.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
-    }
-    function addMesh(parent, geo, eg, m, b, edges) {
-      var mesh = new THREE.Mesh(geo, m);
-      place(mesh, b[0], b[1], b[2], b[3], b[4], b[5]);
-      mesh.castShadow = true; mesh.receiveShadow = true;
-      parent.add(mesh);
-      var c = cats[m.userData.cat];
-      c.meshes.push(mesh);
-      if (edges !== false) mesh.add(new THREE.LineSegments(eg, c.edge));
-      return mesh;
-    }
-    function box(parent, m, x0, x1, y0, y1, z0, z1, edges) { return addMesh(parent, unit, unitEdges, m, [x0, x1, y0, y1, z0, z1], edges); }
-    function col(parent, m, x, z, rad, y0, y1) { return addMesh(parent, cyl, cylEdges, m, [x - rad, x + rad, y0, y1, z - rad, z + rad]); }
-    function inst(parent, m, list, geo) {
-      var im = new THREE.InstancedMesh(geo || unit, m, list.length);
-      var o = new THREE.Object3D();
-      for (var i = 0; i < list.length; i++) {
-        var b = list[i];
-        place(o, b[0], b[1], b[2], b[3], b[4], b[5]);
-        o.updateMatrix(); im.setMatrixAt(i, o.matrix);
-      }
-      im.instanceMatrix.needsUpdate = true;
-      im.castShadow = true; im.receiveShadow = true;
-      parent.add(im);
-      cats[m.userData.cat].meshes.push(im);
-      return im;
-    }
 
-    var M = {
-      plaster: mat('shell', { color: PAL.plaster, roughness: 0.92 }),
-      stone: mat('shell', { color: PAL.stone, roughness: 0.97 }),
-      slab: mat('slab', { color: PAL.slab, roughness: 0.9 }),
-      column: mat('struct', { color: PAL.column, roughness: 0.75 }),
-      glass: mat('glass', { color: PAL.glass, roughness: 0.05, metalness: 0.2, envMap: env, envMapIntensity: 1.25, transparent: true, opacity: 0.4, depthWrite: false, emissive: 0xffc27a, emissiveIntensity: 0 }, 0.4, true),
-      frame: mat('frame', { color: PAL.frame, roughness: 0.4, metalness: 0.55, envMap: env }),
-      brick: mat('jali', { color: PAL.brick, roughness: 0.88 }),
-      wood: mat('wood', { color: PAL.wood, roughness: 0.72 }),
-      core: mat('core', { color: PAL.concrete, roughness: 0.96 }),
-      water: mat('water', { color: PAL.water, roughness: 0.22, metalness: 0, envMap: env, envMapIntensity: 0.45, emissive: 0x41b9d8, emissiveIntensity: 0 }),
-      plant: mat('plant', { color: PAL.plant, roughness: 0.9, flatShading: true }),
-      fabric: mat('interior', { color: PAL.fabric, roughness: 0.95 }),
-      walnut: mat('interior', { color: PAL.walnut, roughness: 0.6 }),
-      dark: mat('interior', { color: PAL.dark, roughness: 0.55 }),
-      partition: mat('interior', { color: PAL.partition, roughness: 0.9 })
+    var SURFACE = {
+      shell: { roughness: 0.93 }, slab: { roughness: 0.9 }, struct: { roughness: 0.93 }, core: { roughness: 0.9 },
+      roof: { roughness: 0.9 }, wood: { roughness: 0.7 }, interior: { roughness: 0.85 }, curtain: { roughness: 0.95 },
+      plant: { roughness: 0.95 }, frame: { roughness: 0.45, metalness: 0.3, envMap: env }
     };
+    var glass = mat('glass', { color: PAL.glass, roughness: 0.05, metalness: 0.2, envMap: env, envMapIntensity: 1.25, transparent: true, opacity: 0.4, depthWrite: false, emissive: 0xffc27a, emissiveIntensity: 0 }, 0.4, true);
 
-    var x, z, k;
-    var P = 0.45, F0T = 3.45, F1S = 3.8, F1T = 7.0, RS = 7.35, PT = 10.0;
-
-    /* site: plinth, steps, pool, deck */
-    box(G.site, M.slab, -12, 12, 0, P, -7.5, 7.5);
-    box(G.site, M.slab, -11, -8.6, 0, 0.15, 7.5, 8.5);
-    box(G.site, M.slab, -11, -8.6, 0.15, 0.3, 7.5, 8.0);
-    box(G.site, M.water, 1, 11, P, P + 0.03, 4.9, 7.05);
-    box(G.site, M.wood, -7.6, 0.4, P, P + 0.07, 4.7, 7.1);
-    var bushes = [];
-    for (x = -11.2; x < 11.5; x += 1.15) bushes.push([x - 0.5, x + 0.5, P, P + 0.75, -7.35, -6.55]);
-    inst(G.site, M.plant, bushes, ico);
-
-    /* ground floor: stone fin wall, glass box, mullions, columns, pilotis */
-    box(G.f0, M.stone, -8.45, -8.05, 0, F0T, -6.6, 4.4);
-    box(G.f0, M.glass, -8.05, 5, P, F0T, 3.95, 4.0);
-    box(G.f0, M.glass, -8.05, 5, P, F0T, -4.0, -3.95);
-    box(G.f0, M.glass, 4.95, 5, P, F0T, -3.95, 3.95);
-    var mull = [[4.92, 5.06, P, F0T, 3.92, 4.06], [4.92, 5.06, P, F0T, -4.06, -3.92]];
-    for (x = -6.75; x < 4.9; x += 1.3) { mull.push([x - 0.04, x + 0.04, P, F0T, 3.92, 4.04]); mull.push([x - 0.04, x + 0.04, P, F0T, -4.04, -3.92]); }
-    for (z = -2.4; z < 3.9; z += 1.6) mull.push([4.92, 5.04, P, F0T, z - 0.04, z + 0.04]);
-    inst(G.f0, M.frame, mull);
-    [[-4.2, 3.4], [-4.2, -3.4], [0.8, 3.4], [0.8, -3.4]].forEach(function (c) { col(G.f0, M.column, c[0], c[1], 0.16, P, F0T); });
-    [[8.4, 3.95], [8.4, -3.95], [11.5, 3.95], [11.5, -3.95]].forEach(function (c) { col(G.f0, M.column, c[0], c[1], 0.14, P, F0T); });
-    box(G.f0, M.fabric, -7.4, -3.2, P, P + 0.02, -1.4, 2.6, false);
-    box(G.f0, M.fabric, -6.8, -3.8, P, P + 0.42, 1.2, 2.1);
-    box(G.f0, M.fabric, -6.8, -3.8, P, P + 0.85, 2.1, 2.45);
-    box(G.f0, M.walnut, -5.9, -4.6, P, P + 0.38, -0.5, 0.4);
-    box(G.f0, M.partition, -2.7, -2.55, P, F0T, -3.95, -0.6);
-    box(G.f0, M.dark, 1.2, 4.0, P, P + 0.92, -1.6, -0.7);
-    box(G.f0, M.dark, 1.2, 4.0, P, 2.6, -3.9, -3.3);
-    box(G.f0, M.walnut, -1.9, 0.3, P + 0.72, P + 0.78, 1.1, 2.3);
-    box(G.f0, M.walnut, -1.75, 0.15, P, P + 0.72, 1.6, 1.8);
-
-    /* first floor: 21 m cantilevered volume with ribbon window and brick jali */
-    box(G.f1, M.slab, -9, 12, F0T, F1S, -4.5, 4.5);
-    box(G.f1, M.plaster, -9, 12, F1S, F1T, -4.5, -4.2);
-    box(G.f1, M.plaster, -9, -8.7, F1S, F1T, -4.2, 4.2);
-    box(G.f1, M.plaster, 11.7, 12, F1S, F1T, -4.2, 4.2);
-    box(G.f1, M.plaster, -9, 12, F1S, 4.6, 4.2, 4.5);
-    box(G.f1, M.plaster, -9, 12, 6.25, F1T, 4.2, 4.5);
-    box(G.f1, M.glass, -8.7, 11.7, 4.6, 6.25, 4.3, 4.36);
-    var rib = [];
-    for (x = -7.2; x < 11.6; x += 1.5) rib.push([x - 0.035, x + 0.035, 4.6, 6.25, 4.28, 4.38]);
-    inst(G.f1, M.frame, rib);
-    var bricks = [], row = 0, y;
-    for (y = F1S; y + 0.1 <= F1T + 0.001; y += 0.1, row++) {
-      for (x = 5.4 + (row % 2 ? 0.3 : 0); x + 0.42 <= 11.8 + 0.001; x += 0.6) bricks.push([x, x + 0.42, y, y + 0.1, 4.56, 4.68]);
+    var gltf = villa.json, texCache = {}, matCache = {};
+    var ARRAY = { 5120: Int8Array, 5121: Uint8Array, 5122: Int16Array, 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array };
+    var SIZE = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 };
+    function attribute(i) {
+      var a = gltf.accessors[i], v = gltf.bufferViews[a.bufferView], T = ARRAY[a.componentType], n = SIZE[a.type];
+      var stride = v.byteStride ? v.byteStride / T.BYTES_PER_ELEMENT : n;
+      var data = new T(villa.body, v.byteOffset, a.count * stride);
+      if (stride === n) return new THREE.BufferAttribute(data, n, !!a.normalized);
+      return new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(data, stride), n, 0, !!a.normalized);
     }
-    var jali = inst(G.f1, M.brick, bricks);
-    jali.name = 'jali';
-    box(G.f1, M.fabric, 7.0, 9.2, F1S, F1S + 0.5, -3.9, -1.6);
-    box(G.f1, M.walnut, 6.9, 9.3, F1S, F1S + 1.1, -4.15, -3.9);
-    box(G.f1, M.partition, 5.2, 5.35, F1S, F1T, -4.2, 1.0);
-    box(G.f1, M.partition, -3.2, -3.05, F1S, F1T, -4.2, 0.8);
-    box(G.f1, M.walnut, -8.6, -6.4, F1S, 6.2, -4.15, -3.55);
-    box(G.f1, M.fabric, -1.5, 2.2, F1S, F1S + 0.45, -3.6, -2.7);
-    box(G.f1, M.walnut, -1.0, 1.6, F1S, F1S + 0.75, 1.2, 2.0);
-    box(G.f1, M.fabric, -7.8, -5.6, F1S, F1S + 0.5, 0.6, 2.8);
-
-    /* roof terrace: slab, glass balustrade, glass pavilion, pergola, planter */
-    box(G.f2, M.slab, -9, 12, F1T, RS, -4.5, 4.5);
-    box(G.f2, M.glass, -9, 12, RS, RS + 1.05, 4.42, 4.48);
-    box(G.f2, M.glass, -9, 12, RS, RS + 1.05, -4.48, -4.42);
-    box(G.f2, M.glass, 11.92, 11.98, RS, RS + 1.05, -4.42, 4.42);
-    box(G.f2, M.glass, -7, -1, RS, PT, 1.95, 2.0);
-    box(G.f2, M.glass, -7, -1, RS, PT, -3.6, -3.55);
-    box(G.f2, M.glass, -1.05, -1, RS, PT, -3.55, 1.95);
-    box(G.f2, M.glass, -7, -6.95, RS, PT, -3.55, 1.95);
-    var pf = [[-7.05, -6.9, RS, PT, 1.9, 2.05], [-1.1, -0.95, RS, PT, 1.9, 2.05], [-7.05, -6.9, RS, PT, -3.65, -3.5], [-1.1, -0.95, RS, PT, -3.65, -3.5]];
-    for (x = -5.5; x < -1.2; x += 1.5) pf.push([x - 0.03, x + 0.03, RS, PT, 1.92, 2.03]);
-    inst(G.f2, M.frame, pf);
-    box(G.f2, M.fabric, -6, -3.6, RS, RS + 0.42, -2.8, -1.6);
-    var per = [];
-    [[0.6, -3.1], [0.6, 3.1], [9.4, -3.1], [9.4, 3.1]].forEach(function (p) { per.push([p[0] - 0.1, p[0] + 0.1, RS, 9.85, p[1] - 0.1, p[1] + 0.1]); });
-    per.push([0.4, 9.6, 9.65, 9.85, -3.2, -3.0], [0.4, 9.6, 9.65, 9.85, 3.0, 3.2]);
-    for (k = 0; k < 16; k++) { x = 0.75 + k * 0.57; per.push([x - 0.045, x + 0.045, 9.85, 10.15, -3.5, 3.5]); }
-    inst(G.f2, M.wood, per);
-    box(G.f2, M.slab, 1.5, 10.5, RS, RS + 0.5, 3.55, 4.3);
-    var shrubs = [];
-    for (x = 2.0; x < 10.3; x += 0.95) shrubs.push([x - 0.45, x + 0.45, RS + 0.4, RS + 1.05, 3.5, 4.35]);
-    inst(G.f2, M.plant, shrubs, ico);
-
-    /* pavilion roof and stair core */
-    box(G.f3, M.slab, -7.6, -0.4, PT, PT + 0.3, -4.1, 2.55);
-    box(G.core, M.core, -11.6, -9, 0, 10.9, -3.2, 0.3);
-    box(G.core, M.frame, -11.64, -11.58, 1.4, 10.0, -1.55, -1.25, false);
+    function texture(i) {
+      if (!texCache[i]) {
+        var t = texCache[i] = new THREE.Texture(villa.images[gltf.textures[i].source]);
+        t.colorSpace = THREE.SRGBColorSpace;
+        t.wrapS = t.wrapT = THREE.RepeatWrapping;
+        t.flipY = false; t.anisotropy = 4; t.needsUpdate = true;
+      }
+      return texCache[i];
+    }
+    function surface(i) {
+      var d = gltf.materials[i];
+      if (d.name === 'glass') return glass;
+      if (!matCache[i]) {
+        var map = d.pbrMetallicRoughness.baseColorTexture, p = Object.assign({}, SURFACE[d.name]);
+        if (map) p.map = texture(map.index); else p.vertexColors = true;
+        if (d.doubleSided) p.side = THREE.DoubleSide;
+        matCache[i] = mat(d.name, p);
+      }
+      return matCache[i];
+    }
+    gltf.nodes.forEach(function (node) {
+      gltf.meshes[node.mesh].primitives.forEach(function (p) {
+        var geo = new THREE.BufferGeometry(), o;
+        geo.setAttribute('position', attribute(p.attributes.POSITION));
+        geo.setIndex(attribute(p.indices));
+        if (p.mode === 1) {
+          o = new THREE.LineSegments(geo, category(gltf.materials[p.material].name).edge);
+        } else {
+          geo.setAttribute('normal', attribute(p.attributes.NORMAL));
+          if (p.attributes.TEXCOORD_0 != null) geo.setAttribute('uv', attribute(p.attributes.TEXCOORD_0));
+          if (p.attributes.COLOR_0 != null) geo.setAttribute('color', attribute(p.attributes.COLOR_0));
+          o = new THREE.Mesh(geo, surface(p.material));
+          o.castShadow = o.receiveShadow = true;
+          cats[o.material.userData.cat].meshes.push(o);
+        }
+        o.scale.fromArray(node.scale);
+        G[node.name].add(o);
+      });
+    });
 
     var rng = seeded(opt.seed || 7);
     var tmp = new THREE.Object3D(), tcol = new THREE.Color();
@@ -301,7 +256,7 @@
       while (trees.length < 46 && tries++ < 3000) {
         var a = rng() * Math.PI * 2, rad = 15 + Math.sqrt(rng()) * 22;
         var tx = Math.cos(a) * rad, tz = Math.sin(a) * rad, ok = true;
-        if ((tz > 7 && Math.abs(tx) < 15) || (Math.abs(tx) < 14 && Math.abs(tz) < 9.5)) continue;
+        if ((tz > 7 && Math.abs(tx) < 15) || (Math.abs(tx) < 14 && Math.abs(tz) < 13.5)) continue;
         for (var j = 0; j < trees.length; j++) {
           var dx = trees[j].x - tx, dz = trees[j].z - tz;
           if (dx * dx + dz * dz < 9) { ok = false; break; }
@@ -404,16 +359,16 @@
       setCat('frame', (1 - 0.75 * g) * nb * (1 - s));
       setCat('slab', nb);
       setCat('struct', nb);
-      setCat('interior', g * nb);
-      setCat('jali', nb * (1 - s));
-      setCat('wood', nb * (1 - 0.7 * s));
+      setCat('interior', nb * (1 - s));
+      setCat('curtain', (1 - 0.9 * g) * nb * (1 - s));
+      setCat('roof', (1 - 0.9 * g) * nb * (1 - 0.8 * s));
+      setCat('wood', (1 - 0.75 * g) * nb * (1 - 0.7 * s));
       setCat('core', (1 - 0.8 * Math.max(g, 0.6 * e)) * nb * (1 - 0.6 * s));
-      setCat('water', nb);
       setCat('plant', nb * (1 - 0.5 * s));
       setCat('trees', nb);
       setCat('lawn', st.t * nb);
       setCat('city', 1 - 0.8 * b);
-      var eb = lerp(0.16, 0.85, b) + 0.2 * s + 0.25 * g;
+      var eb = lerp(0.16, 0.6, b) + 0.14 * s + 0.16 * g;
       for (var key in cats) {
         var c = cats[key];
         if (key === 'trees' || key === 'lawn' || key === 'city' || key === 'plant') { c.edge.visible = false; continue; }
@@ -426,8 +381,7 @@
       G.f1.position.y = 3.4 * e + drop.f1;
       G.f2.position.y = 6.8 * e + drop.f2;
       G.f3.position.y = 10.2 * e + drop.f3;
-      M.glass.emissiveIntensity = n * 1.1;
-      M.water.emissiveIntensity = n * 0.6;
+      glass.emissiveIntensity = n * 1.1;
       growTrees(st.t);
       raiseCity(st.c);
       grid.material.opacity = 0.3 * b; grid.visible = b > 0.01;
@@ -435,7 +389,7 @@
       ground.material.opacity = 0.13 * (1 - 0.6 * b);
     }
 
-    return { root: root3, G: G, M: M, cats: cats, order: ORDER, drop: drop, update: update };
+    return { root: root3, G: G, cats: cats, order: ORDER, drop: drop, update: update };
   }
 
   var SKY = [[5.5, '#0f131b'], [6.0, '#33354b'], [6.5, '#e3b796'], [7.5, '#ebe3d6'], [12, '#edefed'], [16, '#f1ece3'],
@@ -501,12 +455,12 @@
 
   function initHome(stageEl) {
     if (!webglOK()) { fail(); return; }
-    loadThree().then(function (THREE) {
-      try { startHome(THREE, stageEl); } catch (e) { fail(e); }
+    Promise.all([loadThree(), loadVilla()]).then(function (r) {
+      try { startHome(r[0], r[1], stageEl); } catch (e) { fail(e); }
     }, fail);
   }
 
-  function startHome(THREE, stageEl) {
+  function startHome(THREE, villa, stageEl) {
     var anchors = [].slice.call(document.querySelectorAll('[data-scene]')).filter(function (el) { return STATES[el.getAttribute('data-scene')]; });
     if (!anchors.length) return;
     var heroEl = anchors[0];
@@ -529,7 +483,7 @@
     scene.fog = new THREE.Fog(scene.background, 50, 170);
     var camera = new THREE.PerspectiveCamera(32, W / H, 0.5, 900);
     var light = makeLighting(THREE, scene, small ? 1024 : 2048);
-    var model = buildModel(THREE, { env: makeEnv(THREE, renderer), drawing: stageEl.getAttribute('data-drawing') });
+    var model = buildModel(THREE, villa, { env: makeEnv(THREE, renderer), drawing: stageEl.getAttribute('data-drawing') });
     scene.add(model.root);
 
     var cur = {}, tgt = {};
@@ -729,12 +683,12 @@
     if (el.getAttribute('data-s4c-ready')) return;
     el.setAttribute('data-s4c-ready', '1');
     if (!webglOK()) { el.classList.add('s4c-mini--off'); return; }
-    loadThree().then(function (THREE) {
-      try { startMini(THREE, el); } catch (e) { el.classList.add('s4c-mini--off'); if (window.console) console.warn('[S4C3D]', e); }
+    Promise.all([loadThree(), loadVilla()]).then(function (r) {
+      try { startMini(r[0], r[1], el); } catch (e) { el.classList.add('s4c-mini--off'); if (window.console) console.warn('[S4C3D]', e); }
     }, function () { el.classList.add('s4c-mini--off'); });
   }
 
-  function startMini(THREE, el) {
+  function startMini(THREE, villa, el) {
     var W = el.clientWidth || 400, H = el.clientHeight || 300;
     var renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
@@ -750,7 +704,7 @@
     var camera = new THREE.PerspectiveCamera(30, W / H, 0.5, 400);
     var light = makeLighting(THREE, scene, 1024);
     light.set(15.4);
-    var model = buildModel(THREE, { env: makeEnv(THREE, renderer), trees: false, city: false, drawing: el.getAttribute('data-drawing') });
+    var model = buildModel(THREE, villa, { env: makeEnv(THREE, renderer), trees: false, city: false, drawing: el.getAttribute('data-drawing') });
     scene.add(model.root);
 
     var names = MINI_MODES.map(function (m) { return m.name.toLowerCase(); });
@@ -794,7 +748,7 @@
       model.update(cur);
       if (!reduceMotion) rot += dt * 0.12 * (1 - hover * 0.7);
       px += (pxT - px) * k; py += (pyT - py) * k;
-      var aspect = W / H, r = 60 * (aspect < 1.3 ? Math.min(2, Math.pow(1.3 / aspect, 0.8)) : 1);
+      var aspect = W / H, r = 68 * (aspect < 1.3 ? Math.min(2, Math.pow(1.3 / aspect, 0.8)) : 1);
       var az = rot + px * 0.9, pol = clamp(1.05 + py * 0.35 - cur.b * 0.6, 0.3, 1.4);
       var ty = 4.5 + cur.e * 4;
       camera.position.set(r * Math.sin(pol) * Math.sin(az), ty + r * Math.cos(pol), r * Math.sin(pol) * Math.cos(az));
@@ -821,7 +775,7 @@
     el.classList.add('s4c-mini--on');
   }
 
-  window.S4C3D = { loadThree: loadThree, buildModel: buildModel, states: STATES, webglOK: webglOK };
+  window.S4C3D = { loadThree: loadThree, loadVilla: loadVilla, buildModel: buildModel, states: STATES, webglOK: webglOK };
 
   function boot() {
     var stage = document.querySelector('.s4c-stage');
